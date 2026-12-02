@@ -12,4 +12,4 @@ Open `index.html` in a browser. The prototype is static HTML, CSS, and JavaScrip
 - The app has generic equipment choices and does not know a specific gym's inventory.
 - Powerlifting with non-barbell equipment produces strength-pattern alternatives and labels them as such.
 - This project is not affiliated with Ithaca College or any gym. Confirm facility details and available equipment with the gym.
-- The project includes a GitHub Pages workflow for deployment after it is added to a repository with a `main` branch.
+- The project includes a GitHub Pages workflow on `main`. For the first deployment, enable GitHub Pages in repository Settings → Pages and select **GitHub Actions** as the source, then rerun the workflow or push a new commit.
