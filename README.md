@@ -13,6 +13,6 @@ Open `index.html` in a browser. The prototype is static HTML, CSS, and JavaScrip
 - Plans are general examples generated in the browser. They are not individualized coaching or medical advice.
 - Exercise suggestions are general examples, not individualized coaching or team programming.
 - Facility choices describe spaces at Ithaca College; schedules, access, and equipment availability can vary. Check with Campus Recreation before heading over.
-- Profiles, friend names, and workout dates stay in the current browser's local storage; they do not sync across devices or send friend invitations.
+- Profiles, friend names, and workout dates stay in the current browser's local storage; they do not sync across devices or send friend invitations. One workout check-in per calendar day counts toward the streak.
 - This project is not affiliated with Ithaca College or any gym. Confirm facility details and available equipment with the gym.
 - The project includes a GitHub Pages workflow on `main`. For the first deployment, enable GitHub Pages in repository Settings → Pages and select **GitHub Actions** as the source, then rerun the workflow or push a new commit.
