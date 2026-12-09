@@ -1,6 +1,8 @@
 # BomberFit
 
-A responsive Bomber-themed gym workout builder. Choose an experience level (beginner, intermediate, advanced), a training style (bodybuilding, recreational, CrossFit style, powerlifting), available time, equipment, and session focus to generate a workout. The app can regenerate a session or copy the plan.
+A responsive Ithaca Bombers-themed gym workout builder. Choose an experience level (beginner, intermediate, advanced), a training style (bodybuilding, recreational, CrossFit style, powerlifting), available time, equipment, and session focus to generate a workout. The app can regenerate a session or copy the plan.
+
+The visual refresh uses Ithaca blue and gold as color inspiration, based on the college's [published color palette](https://www.ithaca.edu/brand-guide/visual-system/brand-colors), with original artwork and no official logo or mascot.
 
 ## Run locally
 
