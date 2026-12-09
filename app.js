@@ -18,7 +18,7 @@ function showPage() {
   dashboard.hidden = onBuilder;
   builder.hidden = !onBuilder;
   breadcrumbPage.textContent = onBuilder ? 'BUILD WORKOUT' : 'OVERVIEW';
-  document.title = onBuilder ? 'Build your workout — BomberFit' : 'BomberFit — Your gym, your pace';
+  document.title = onBuilder ? 'Build your workout — BomberFit | Ithaca Bombers' : 'BomberFit — Ithaca Bombers workout builder';
   document.querySelectorAll('.nav-item').forEach(link => {
     link.classList.toggle('active', link.getAttribute('href') === (onBuilder ? '#builder' : '#home'));
   });
