@@ -72,6 +72,29 @@ const styleNames = {
 };
 const targetNames = { all: 'All-around', speed: 'Speed', power: 'Power', explosiveness: 'Explosiveness', agility: 'Agility' };
 const spotNames = { strength: 'Fitness Center · strength floor', mondo: 'Fitness Center · Mondo Floor Gym', wood: 'Fitness Center · Wood Floor Gym', track: 'Athletics & Events Center · track', field: 'Campus field / open space' };
+const dailyQuotes = [
+  'Show up with a plan. Leave a little stronger.',
+  'Progress is built one focused rep at a time.',
+  'Strong habits outlast strong moods.',
+  'Train the effort you can repeat.',
+  'Good form is progress you can trust.',
+  'Small wins stack into big lifts.',
+  'The next rep is a fresh chance to improve.',
+  'Consistency is a performance skill.',
+  'Move well. Then move more.',
+  'Train with purpose; recover with patience.',
+  'Your pace is part of your progress.',
+  'Strong today starts with showing up.',
+  'Every session is practice for your next gear.',
+  'Compete with yesterday’s effort, not someone else’s.'
+];
+
+function renderDailyQuote() {
+  const today = localDateKey();
+  const dateNumber = Number(today.replace(/-/g, ''));
+  const quote = dailyQuotes[dateNumber % dailyQuotes.length];
+  document.querySelector('#daily-quote-text').textContent = quote;
+}
 const focusNames = { full: 'Full body', upper: 'Upper body', lower: 'Lower body', push: 'Push', pull: 'Pull', legs: 'Legs' };
 const targetExercises = {
   speed: [['Trap-bar deadlift', 'Strength'], ['Rear-foot elevated split squat', 'Single-leg strength'], ['Sled push', 'Acceleration'], ['Standing calf raise', 'Lower-leg strength'], ['10 m accelerations', 'Sprint drill']],
@@ -432,6 +455,7 @@ friendForm.addEventListener('submit', event => {
   }
 });
 
+renderDailyQuote();
 renderCommunity();
 
 document.querySelectorAll('[data-target]').forEach(card => {

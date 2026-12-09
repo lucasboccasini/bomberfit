@@ -523,6 +523,12 @@ footer { padding-top: 28px; font-size: 11px; }
 
 /* Clearer dashboard hierarchy and a shorter builder flow */
 .dashboard-view { display: flex; flex-direction: column; gap: 0; }
+.daily-quote { display: flex; align-items: center; gap: 14px; margin-top: 15px; padding: 13px 18px; border: 1px solid #e2eaf2; border-left: 4px solid var(--ic-gold); border-radius: 14px; background: linear-gradient(105deg,#fff 0%,#f5f9fd 100%); box-shadow: 0 8px 22px rgba(17,45,74,.035); }
+.daily-quote-mark { flex: 0 0 auto; color: #c89200; font: 700 42px/.7 Georgia,serif; }
+.daily-quote-copy { min-width: 0; flex: 1; }
+.daily-quote-copy .eyebrow { color: #7d8ea0; font-size: 9px; }
+.daily-quote blockquote { margin: 4px 0 0; color: #193650; font: 600 15px/1.35 'Space Grotesk',sans-serif; letter-spacing: -.2px; }
+.daily-quote-spark { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border-radius: 11px; background: #fff2ce; color: #a97700; font-size: 17px; }
 .dashboard-hero { position: relative; display: grid; grid-template-columns: minmax(0,1.1fr) minmax(280px,.9fr); min-height: 390px; margin-top: 26px; overflow: hidden; border-radius: 28px; background: linear-gradient(122deg,#061c34 0%,#003b71 58%,#0c5794 100%); box-shadow: 0 24px 55px rgba(0,42,80,.19); color: #fff; isolation: isolate; }
 .dashboard-hero::before { position: absolute; z-index: -1; inset: 0; content: ''; background: radial-gradient(ellipse at 83% 15%,rgba(81,172,255,.44),transparent 30%),radial-gradient(ellipse at 91% 97%,rgba(255,187,0,.17),transparent 30%),repeating-linear-gradient(136deg,transparent 0 58px,rgba(255,255,255,.04) 59px 60px,transparent 61px 118px); }
 .dashboard-hero-copy { z-index: 1; align-self: center; padding: 42px 20px 38px 46px; }
@@ -584,6 +590,11 @@ footer { padding-top: 28px; font-size: 11px; }
   .builder-form { gap: 0 14px; padding: 22px; }
 }
 @media (max-width: 760px) {
+  .daily-quote { gap: 10px; margin-top: 11px; padding: 11px 13px; }
+  .daily-quote-mark { font-size: 34px; }
+  .daily-quote-copy .eyebrow { font-size: 8px; }
+  .daily-quote blockquote { font-size: 13px; }
+  .daily-quote-spark { flex-basis: 30px; width: 30px; height: 30px; font-size: 15px; }
   .dashboard-hero { grid-template-columns: 1fr; min-height: 0; margin-top: 18px; border-radius: 22px; }
   .dashboard-hero-copy { padding: 28px 23px 10px; }
   .dashboard-hero-copy h1 { font-size: 46px; }
