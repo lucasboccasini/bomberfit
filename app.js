@@ -36,6 +36,25 @@ const styleNames = {
 };
 const levelNames = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
 const focusNames = { full: 'Full body', upper: 'Upper body', lower: 'Lower body', push: 'Push', pull: 'Pull', legs: 'Legs' };
+const sportNames = { basketball: 'Basketball', baseball: 'Baseball', 'cross-country': 'Cross country', 'field-hockey': 'Field hockey', football: 'Football', golf: 'Golf', gymnastics: 'Gymnastics', lacrosse: 'Lacrosse', rowing: 'Rowing', soccer: 'Soccer', softball: 'Softball', swimming: 'Swimming & diving', tennis: 'Tennis', 'track-field': 'Track & field', volleyball: 'Volleyball', wrestling: 'Wrestling', general: 'General athletic performance' };
+const targetNames = { all: 'All-around', speed: 'Speed', power: 'Power', explosiveness: 'Explosiveness', agility: 'Agility' };
+const spotNames = { strength: 'Fitness Center · strength floor', mondo: 'Fitness Center · Mondo Floor Gym', wood: 'Fitness Center · Wood Floor Gym', track: 'Athletics & Events Center · track', field: 'Campus field / open space' };
+const targetExercises = {
+  speed: [['Trap-bar deadlift', 'Strength'], ['Rear-foot elevated split squat', 'Single-leg strength'], ['Sled push', 'Acceleration'], ['Standing calf raise', 'Lower-leg strength'], ['10 m accelerations', 'Sprint drill']],
+  power: [['Trap-bar deadlift', 'Strength'], ['Barbell front squat', 'Strength'], ['Medicine-ball rotational throw', 'Rotational power'], ['Dumbbell bench press', 'Upper-body power'], ['Farmer carry', 'Trunk strength']],
+  explosiveness: [['Box jump', 'Jump training'], ['Medicine-ball chest pass', 'Upper-body power'], ['Kettlebell swing', 'Hip power'], ['Lateral bound and stick', 'Lateral power'], ['Plyometric push-up', 'Upper-body power']],
+  agility: [['Lateral lunge', 'Change of direction'], ['Single-leg Romanian deadlift', 'Balance & strength'], ['Lateral bound and stick', 'Deceleration'], ['Split squat', 'Single-leg strength'], ['Shuttle footwork drill', 'Movement drill']],
+  all: [['Goblet squat', 'Strength'], ['Dumbbell Romanian deadlift', 'Strength'], ['Box jump', 'Explosiveness'], ['Lateral lunge', 'Agility'], ['10 m accelerations', 'Speed']]
+};
+const sportEmphasis = {
+  basketball: 'jump takeoffs, deceleration, and repeat efforts', baseball: 'rotational power, hip drive, and shoulder balance', 'cross-country': 'single-leg strength, stiffness, and durable hips', 'field-hockey': 'low-position strength, acceleration, and lateral control', football: 'first-step drive, bracing, and total-body force', golf: 'rotational control, hip mobility, and trunk strength', gymnastics: 'landing mechanics, shoulder control, and body tension', lacrosse: 'change of direction, repeated acceleration, and trunk control', rowing: 'hip drive, posterior-chain strength, and trunk endurance', soccer: 'acceleration, single-leg strength, and cutting control', softball: 'rotational power, hip drive, and shoulder balance', swimming: 'shoulder stability, lat strength, and streamlined trunk control', tennis: 'lateral push-off, rotation, and deceleration', 'track-field': 'event-ready force, elastic contacts, and sprint mechanics', volleyball: 'jump power, landing control, and shoulder stability', wrestling: 'full-body strength, hip drive, and strong positions', general: 'balanced strength, crisp movement, and athletic control'
+};
+const sportAccessories = {
+  basketball: ['Single-leg calf raise', 'Hamstring bridge walkout'], baseball: ['Half-kneeling cable chop', 'Band external rotation'], 'cross-country': ['Step-up', 'Soleus calf raise'], 'field-hockey': ['Lateral step-down', 'Half-kneeling cable chop'], football: ['Suitcase carry', 'Hamstring bridge walkout'], golf: ['Half-kneeling cable chop', 'Single-leg hip hinge'], gymnastics: ['Hollow-body hold', 'Scapular push-up'], lacrosse: ['Lateral step-down', 'Half-kneeling cable chop'], rowing: ['Chest-supported row', 'Pallof press'], soccer: ['Step-up', 'Single-leg calf raise'], softball: ['Half-kneeling cable chop', 'Band external rotation'], swimming: ['Chest-supported row', 'Scapular push-up'], tennis: ['Lateral step-down', 'Half-kneeling cable chop'], 'track-field': ['Step-up', 'Hamstring bridge walkout'], volleyball: ['Single-leg calf raise', 'Scapular push-up'], wrestling: ['Suitcase carry', 'Bear crawl'], general: ['Step-up', 'Pallof press']
+};
+const targetCoaching = {
+  speed: 'Intent is fast, but every rep stays controlled. Rest enough between efforts to keep sprint mechanics sharp.', power: 'Move each rep with intent while keeping the load smooth. Leave 2–3 good reps in reserve; no max attempts.', explosiveness: 'Reset between jumps and throws. Land quietly, stick the position, and stop when pop or landing control drops.', agility: 'Own the stop before you accelerate again. Keep the knee tracking over the foot and use a range you can control.', all: 'Keep strength work smooth, then make every jump and sprint rep crisp. Quality comes before fatigue.'
+};
 const movementLibrary = {
   bodybuilding: {
     full: [
@@ -104,75 +123,65 @@ function focusForPowerlifting(focus) {
   return 'squat';
 }
 
-function buildExercises(style, level, focus, equipment, duration) {
+function buildExercises(style, level, focus, equipment, duration, sport, target, spot) {
   const levelConfig = {
     beginner: { sets: 2, reps: '8–10 reps', rest: '90 sec rest', crossfit: 3, effort: 'easy to moderate effort' },
     intermediate: { sets: 3, reps: '8–12 reps', rest: '60–90 sec rest', crossfit: 4, effort: 'moderate effort' },
     advanced: { sets: 3, reps: '8–12 reps', rest: '60–120 sec rest', crossfit: 5, effort: 'challenging, controlled effort' }
   }[level];
   const count = duration === '30' ? 4 : duration === '60' ? 6 : 5;
-  let sessionTitle = styleNames[style];
-  let sessionSubtitle = focusNames[focus];
-  let rows;
-
-  if (style === 'powerlifting') {
-    const lift = focusForPowerlifting(focus);
-    const templates = movementLibrary.powerlifting[lift].map(([name, type]) => [equipmentSwaps[equipment]?.[name] || name, type]);
-    const mainDose = level === 'beginner' ? '3 sets × 5 reps' : level === 'intermediate' ? '4 sets × 4 reps' : '4 sets × 3 reps';
-    const accessoryDose = level === 'beginner' ? '2 × 8–10 reps' : level === 'intermediate' ? '3 × 8–10 reps' : '3 × 6–10 reps';
-    rows = templates.slice(0, Math.min(count, 4)).map(([name, type], index) => ({ name, type, detail: index === 0 ? `${mainDose} · 2–3 min rest` : `${accessoryDose} · ${levelConfig.rest}` }));
-    sessionTitle = `${styleNames[style]} · ${lift === 'squat' ? 'Squat day' : lift === 'bench' ? 'Bench day' : 'Deadlift day'}`;
-    sessionSubtitle = equipment === 'full' ? 'Competition-lift pattern + accessories' : 'Strength-pattern session · adapted to selected equipment';
-  } else {
-    let options = movementLibrary[style][focus] || movementLibrary[style].full;
-    if (equipment === 'dumbbells') {
-      options = options.map(([name, type]) => [equipmentSwaps.dumbbells[name] || name, type]);
-    } else if (equipment === 'bodyweight') {
-      options = options.map(([name, type]) => [equipmentSwaps.bodyweight[name] || name, type]);
-    }
-    const chosen = shuffle(options).slice(0, Math.min(count, options.length));
-    if (style === 'crossfit') {
-      const conditioning = options.find(([, type]) => type === 'Conditioning');
-      const strengthMoves = shuffle(options.filter(([, type]) => type !== 'Conditioning')).slice(0, 3);
-      if (conditioning) {
-        chosen.splice(0, chosen.length, ...strengthMoves, conditioning);
-      }
-      const reps = level === 'beginner' ? ['6–8 reps', '6–8 reps', '8 reps', '1 min easy pace'] : level === 'intermediate' ? ['8–10 reps', '8–10 reps', '10 reps', '1 min steady pace'] : ['10–12 reps', '10–12 reps', '12 reps', '1 min steady pace'];
-      const format = level === 'beginner' ? '3 rounds · take breaks as needed' : level === 'intermediate' ? '10-minute AMRAP · steady pace' : '12-minute AMRAP · consistent pace';
-      rows = chosen.slice(0, 4).map(([name, type], index) => ({ name, type, detail: reps[index % reps.length] }));
-      sessionTitle = level === 'beginner' ? 'Quality rounds' : 'Timed circuit';
-      sessionSubtitle = format;
-    } else {
-      rows = chosen.map(([name, type], index) => {
-        const reps = type === 'Core' ? '8–10 per side' : index === 0 ? levelConfig.reps : '10–12 reps';
-        return { name, type, detail: `${levelConfig.sets} sets × ${reps} · ${levelConfig.rest}` };
-      });
-    }
+  let options = targetExercises[target] || targetExercises.all;
+  const sportMoves = (sportAccessories[sport] || sportAccessories.general).map(name => [name, 'Sport support']);
+  options = [...options, ...sportMoves];
+  if (spot === 'track' || spot === 'field') {
+    options = options.map(([name, type]) => [name === 'Sled push' ? '10 m accelerations' : name, type]);
+  } else if (spot === 'wood' || spot === 'mondo') {
+    options = options.map(([name, type]) => [name === '10 m accelerations' ? 'Lateral shuffle and stick' : name, type]);
   }
-  return { rows, sessionTitle, sessionSubtitle, levelConfig, liftStyle: style === 'powerlifting' && equipment !== 'full' };
+  const targetSwaps = {
+    dumbbells: { 'Trap-bar deadlift': 'Dumbbell Romanian deadlift', 'Sled push': 'Dumbbell farmer carry', 'Barbell front squat': 'Dumbbell goblet squat', 'Medicine-ball rotational throw': 'Dumbbell rotational lift', 'Medicine-ball chest pass': 'Dumbbell push press', 'Box jump': 'Squat jump to a low target', 'Kettlebell swing': 'Dumbbell Romanian deadlift' },
+    bodyweight: { 'Trap-bar deadlift': 'Single-leg hip hinge', 'Rear-foot elevated split squat': 'Split squat', 'Sled push': 'Wall drive march', 'Barbell front squat': 'Tempo bodyweight squat', 'Medicine-ball rotational throw': 'Standing rotational reach', 'Dumbbell bench press': 'Incline push-up', 'Farmer carry': 'March in place', 'Box jump': 'Low pogo jump', 'Medicine-ball chest pass': 'Explosive incline push-up', 'Kettlebell swing': 'Hip hinge snap', 'Plyometric push-up': 'Knee push-up with quick press', 'Shuttle footwork drill': 'Lateral shuffle and stick', '10 m accelerations': 'Fast march into 3-step burst' }
+  };
+  const mapping = targetSwaps[equipment] || {};
+  options = options.map(([name, type]) => [mapping[name] || equipmentSwaps[equipment]?.[name] || name, type]);
+  const uniqueOptions = [...new Map(options.map(item => [item[0], item])).values()];
+  const chosen = uniqueOptions.slice(0, Math.min(count, uniqueOptions.length));
+  const rows = chosen.map(([name, type], index) => {
+    const powerDose = level === 'beginner' ? '2 sets × 5 reps' : level === 'intermediate' ? '3 sets × 4–5 reps' : '3 sets × 3–4 reps';
+    const muscleDose = level === 'beginner' ? '2 sets × 8 reps' : level === 'intermediate' ? '3 sets × 8–10 reps' : '3 sets × 8–10 reps';
+    const detail = name.toLowerCase().includes('jump') || name.toLowerCase().includes('acceleration') || name.toLowerCase().includes('sprint') || name.toLowerCase().includes('shuttle') || type.toLowerCase().includes('power') || type.toLowerCase().includes('drill') || type.toLowerCase().includes('deceleration')
+      ? `${level === 'beginner' ? '2' : '3'} sets × 3–5 quality reps · full recovery`
+      : style === 'powerlifting'
+        ? (index === 0 ? powerDose + ' · 2 min rest' : '2 sets × 6–8 reps · controlled')
+        : style === 'bodybuilding'
+          ? `${muscleDose} · ${levelConfig.rest}`
+          : style === 'crossfit'
+            ? `${level === 'beginner' ? '2' : '3'} rounds × 6–8 smooth reps`
+            : `${levelConfig.sets} sets × ${index === 0 ? '6–8' : '8–10'} reps · ${levelConfig.rest}`;
+    return { name, type, detail };
+  });
+  const placeNote = spot === 'track' || spot === 'field' ? 'Track / field emphasis' : spot === 'mondo' || spot === 'wood' ? 'Open-space movement emphasis' : 'Strength-floor emphasis';
+  const sessionSubtitle = `${sportNames[sport]} · ${targetNames[target]} · ${placeNote}`;
+  return { rows, sessionTitle: `${targetNames[target]} session`, sessionSubtitle, levelConfig, liftStyle: false };
 }
 
 function makeResult(data) {
-  const { level, style, focus, equipment, duration } = data;
-  const built = buildExercises(style, level, focus, equipment, duration);
+  const { level, style, focus, equipment, duration, sport, target, spot } = data;
+  const built = buildExercises(style, level, focus, equipment, duration, sport, target, spot);
   const result = document.querySelector('#workout-result');
   const placeholder = document.querySelector('.result-placeholder');
   placeholder.hidden = true;
   result.hidden = false;
   const durationLabel = `${duration} min session`;
-  const warmup = 'Warm up for 5–8 minutes with easy movement, then do a few lighter practice reps of your first lift.';
-  const cue = style === 'crossfit'
-    ? `Keep the pace controlled. Scale reps or range of motion to stay comfortable; this is a sample ${built.sessionSubtitle.toLowerCase()}.`
-    : style === 'powerlifting'
-      ? 'Use a load you can move smoothly with repeatable form. Leave a few reps in reserve; no max attempts are programmed.'
-      : `Aim for ${built.levelConfig.effort}. Stop a set while you can still keep your form steady.`;
+  const warmup = `Start with 5–8 minutes of easy movement. Add dynamic hip, ankle, and shoulder prep, then rehearse the first lift with light loads. For ${sportNames[sport]}, include a few gradual build-up movements before the working sets.`;
+  const cue = `${targetCoaching[target]} For ${sportNames[sport]}, emphasize ${sportEmphasis[sport]}.`;
 
   result.innerHTML = `
-    <div class="result-head"><div><div class="eyebrow muted">YOUR BOMBERFIT SESSION</div><h2>${built.sessionTitle}</h2><p>${built.sessionSubtitle}</p></div><span class="result-level">${levelNames[level].toUpperCase()}</span></div>
-    <div class="result-meta"><span>◷ <strong>${durationLabel}</strong></span><span>◎ <strong>${focusNames[focus]}</strong></span></div>
+    <div class="result-head"><div><div class="eyebrow muted">YOUR BOMBERFIT SESSION</div><h2>${sportNames[sport]} · ${built.sessionTitle}</h2><p>${built.sessionSubtitle}</p></div><span class="result-level">${levelNames[level].toUpperCase()}</span></div>
+    <div class="result-meta"><span>◷ <strong>${durationLabel}</strong></span><span>◎ <strong>${focusNames[focus]}</strong></span><span>⌖ <strong>${spotNames[spot]}</strong></span></div>
     <div class="result-warmup"><strong>Warm up</strong><br>${warmup}</div>
     <div class="exercise-list">${built.rows.map((row, index) => `<div class="exercise-row"><span class="exercise-index">${String(index + 1).padStart(2, '0')}</span><div><div class="exercise-name">${row.name}</div><div class="exercise-detail">${row.detail}</div></div><span class="exercise-tag">${row.type}</span></div>`).join('')}</div>
-    <div class="result-cue">${cue}${built.liftStyle ? ' Equipment selection changes these to strength-pattern alternatives; they are not competition-lift practice.' : ''}</div>
+    <div class="result-cue"><strong>Coaching tip</strong><br>${cue}</div>
     <div class="result-actions"><button type="button" id="regenerate-workout">↻ Make another</button><button type="button" id="copy-workout">▣ Copy plan</button></div>
     <p class="result-feedback" id="result-feedback" aria-live="polite"></p>`;
 
@@ -183,7 +192,7 @@ function makeResult(data) {
 async function copyPlan(built, data, warmup, cue) {
   const text = [
     `BomberFit · ${built.sessionTitle}`,
-    `${levelNames[data.level]} · ${focusNames[data.focus]} · ${data.duration} minutes · ${built.sessionSubtitle}`,
+    `${sportNames[data.sport]} · ${targetNames[data.target]} · ${levelNames[data.level]} · ${focusNames[data.focus]} · ${data.duration} minutes · ${spotNames[data.spot]}`,
     '', 'Warm up: ' + warmup, '',
     ...built.rows.map((row, index) => `${index + 1}. ${row.name} — ${row.detail} (${row.type})`),
     '', cue
@@ -206,7 +215,10 @@ builderForm.addEventListener('submit', event => {
     style: formData.get('style'),
     focus: formData.get('focus'),
     equipment: formData.get('equipment'),
-    duration: formData.get('duration')
+    duration: formData.get('duration'),
+    sport: formData.get('sport'),
+    target: formData.get('target'),
+    spot: formData.get('spot')
   };
   makeResult(data);
   if (window.matchMedia('(max-width: 760px)').matches) {
@@ -214,9 +226,9 @@ builderForm.addEventListener('submit', event => {
   }
 });
 
-document.querySelectorAll('[data-goal]').forEach(card => {
+document.querySelectorAll('[data-target]').forEach(card => {
   card.addEventListener('click', () => {
-    const option = document.querySelector(`input[name="style"][value="${card.dataset.goal}"]`);
+    const option = document.querySelector(`input[name="target"][value="${card.dataset.target}"]`);
     if (option) option.checked = true;
   });
 });
