@@ -12,9 +12,45 @@ function showToast(message) {
 const dashboard = document.querySelector('#dashboard-view');
 const builder = document.querySelector('#builder-view');
 const breadcrumbPage = document.querySelector('#breadcrumb-page');
+const profileStorageKey = 'bomberfit-athlete-profile';
+const levelNames = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
+const sportNames = { basketball: 'Basketball', baseball: 'Baseball', 'cross-country': 'Cross country', 'field-hockey': 'Field hockey', football: 'Football', golf: 'Golf', gymnastics: 'Gymnastics', lacrosse: 'Lacrosse', rowing: 'Rowing', soccer: 'Soccer', softball: 'Softball', swimming: 'Swimming & diving', tennis: 'Tennis', 'track-field': 'Track & field', volleyball: 'Volleyball', wrestling: 'Wrestling', general: 'General athletic performance' };
+
+function readProfile() {
+  try {
+    const profile = JSON.parse(localStorage.getItem(profileStorageKey));
+    if (profile && typeof profile.name === 'string' && profile.name.trim() && sportNames[profile.sport] && levelNames[profile.level]) {
+      return { ...profile, name: profile.name.trim(), friends: Array.isArray(profile.friends) ? profile.friends.filter(friend => typeof friend === 'string') : [] };
+    }
+  } catch { /* Keep guest mode available when local storage is unavailable. */ }
+  return null;
+}
+
+let savedProfile = readProfile();
+
+function updateProfileUI() {
+  const name = savedProfile?.name || 'Guest athlete';
+  const initials = savedProfile?.name.trim().charAt(0).toUpperCase() || 'G';
+  document.querySelector('#sidebar-avatar').textContent = initials;
+  document.querySelector('#sidebar-profile-name').textContent = name;
+  document.querySelector('#sidebar-profile-summary').textContent = savedProfile ? `${sportNames[savedProfile.sport]} · ${levelNames[savedProfile.level]}` : 'Create your profile';
+  document.querySelector('#top-avatar').textContent = initials;
+  document.querySelector('#top-profile-label').textContent = savedProfile ? name : 'Create profile';
+}
+
+updateProfileUI();
+
+function applyProfileToBuilder() {
+  if (!savedProfile) return;
+  const sport = document.querySelector('#builder-form select[name="sport"]');
+  const level = document.querySelector(`#builder-form input[name="level"][value="${savedProfile.level}"]`);
+  if (sport) sport.value = savedProfile.sport;
+  if (level) level.checked = true;
+}
 
 function showPage() {
   const onBuilder = location.hash === '#builder';
+  if (onBuilder) applyProfileToBuilder();
   dashboard.hidden = onBuilder;
   builder.hidden = !onBuilder;
   breadcrumbPage.textContent = onBuilder ? 'BUILD WORKOUT' : 'OVERVIEW';
@@ -34,11 +70,9 @@ const styleNames = {
   crossfit: 'CrossFit style',
   powerlifting: 'Powerlifting'
 };
-const levelNames = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
-const focusNames = { full: 'Full body', upper: 'Upper body', lower: 'Lower body', push: 'Push', pull: 'Pull', legs: 'Legs' };
-const sportNames = { basketball: 'Basketball', baseball: 'Baseball', 'cross-country': 'Cross country', 'field-hockey': 'Field hockey', football: 'Football', golf: 'Golf', gymnastics: 'Gymnastics', lacrosse: 'Lacrosse', rowing: 'Rowing', soccer: 'Soccer', softball: 'Softball', swimming: 'Swimming & diving', tennis: 'Tennis', 'track-field': 'Track & field', volleyball: 'Volleyball', wrestling: 'Wrestling', general: 'General athletic performance' };
 const targetNames = { all: 'All-around', speed: 'Speed', power: 'Power', explosiveness: 'Explosiveness', agility: 'Agility' };
 const spotNames = { strength: 'Fitness Center · strength floor', mondo: 'Fitness Center · Mondo Floor Gym', wood: 'Fitness Center · Wood Floor Gym', track: 'Athletics & Events Center · track', field: 'Campus field / open space' };
+const focusNames = { full: 'Full body', upper: 'Upper body', lower: 'Lower body', push: 'Push', pull: 'Pull', legs: 'Legs' };
 const targetExercises = {
   speed: [['Trap-bar deadlift', 'Strength'], ['Rear-foot elevated split squat', 'Single-leg strength'], ['Sled push', 'Acceleration'], ['Standing calf raise', 'Lower-leg strength'], ['10 m accelerations', 'Sprint drill']],
   power: [['Trap-bar deadlift', 'Strength'], ['Barbell front squat', 'Strength'], ['Medicine-ball rotational throw', 'Rotational power'], ['Dumbbell bench press', 'Upper-body power'], ['Farmer carry', 'Trunk strength']],
@@ -182,9 +216,10 @@ function makeResult(data) {
     <div class="result-warmup"><strong>Warm up</strong><br>${warmup}</div>
     <div class="exercise-list">${built.rows.map((row, index) => `<div class="exercise-row"><span class="exercise-index">${String(index + 1).padStart(2, '0')}</span><div><div class="exercise-name">${row.name}</div><div class="exercise-detail">${row.detail}</div></div><span class="exercise-tag">${row.type}</span></div>`).join('')}</div>
     <div class="result-cue"><strong>Coaching tip</strong><br>${cue}</div>
-    <div class="result-actions"><button type="button" id="regenerate-workout">↻ Make another</button><button type="button" id="copy-workout">▣ Copy plan</button></div>
+    <div class="result-actions"><button type="button" id="complete-workout" class="complete-workout">✓ Complete workout</button><button type="button" id="regenerate-workout">↻ New plan</button><button type="button" id="copy-workout">▣ Copy</button></div>
     <p class="result-feedback" id="result-feedback" aria-live="polite"></p>`;
 
+  document.querySelector('#complete-workout').addEventListener('click', () => markWorkoutComplete());
   document.querySelector('#regenerate-workout').addEventListener('click', () => makeResult(data));
   document.querySelector('#copy-workout').addEventListener('click', () => copyPlan(built, data, warmup, cue));
 }
@@ -225,6 +260,179 @@ builderForm.addEventListener('submit', event => {
     document.querySelector('#result-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 });
+
+const profileDialog = document.querySelector('#profile-dialog');
+const profileForm = document.querySelector('#profile-form');
+
+function openProfileDialog() {
+  document.querySelector('#profile-name').value = savedProfile?.name || '';
+  document.querySelector('#profile-sport').value = savedProfile?.sport || 'basketball';
+  document.querySelector('#profile-level').value = savedProfile?.level || 'beginner';
+  profileDialog.showModal();
+}
+
+document.querySelectorAll('[data-open-profile]').forEach(button => button.addEventListener('click', openProfileDialog));
+document.querySelectorAll('[data-close-profile]').forEach(button => button.addEventListener('click', () => profileDialog.close()));
+profileDialog.addEventListener('click', event => {
+  if (event.target === profileDialog) profileDialog.close();
+});
+profileForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const fields = new FormData(profileForm);
+  const nextProfile = {
+    name: String(fields.get('name') || '').trim(),
+    sport: String(fields.get('sport')),
+    level: String(fields.get('level')),
+    friends: savedProfile?.friends || []
+  };
+  if (!nextProfile.name) return;
+  try {
+    localStorage.setItem(profileStorageKey, JSON.stringify(nextProfile));
+    savedProfile = nextProfile;
+    updateProfileUI();
+    applyProfileToBuilder();
+    renderCommunity();
+    profileDialog.close();
+    showToast(`Profile saved for ${nextProfile.name}.`);
+  } catch {
+    showToast('This browser could not save your profile. You can still build as a guest.');
+  }
+});
+
+const workoutLogKey = 'bomberfit-workout-dates';
+const friendForm = document.querySelector('#friend-form');
+
+function localDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function readWorkoutDates() {
+  try {
+    const dates = JSON.parse(localStorage.getItem(workoutLogKey) || '[]');
+    return Array.isArray(dates) ? [...new Set(dates.filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date)))].sort() : [];
+  } catch { return []; }
+}
+
+function getCurrentStreak(dates = readWorkoutDates()) {
+  const completed = new Set(dates);
+  const cursor = new Date();
+  if (!completed.has(localDateKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+  let streak = 0;
+  while (completed.has(localDateKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+function renderCommunity() {
+  const dates = readWorkoutDates();
+  const today = localDateKey();
+  const streak = getCurrentStreak(dates);
+  document.querySelector('#streak-count').textContent = String(streak);
+  document.querySelector('#streak-days-label').textContent = streak === 1 ? 'day' : 'days';
+  document.querySelector('#streak-message').textContent = dates.includes(today)
+    ? 'Today is in the books. Come back tomorrow to keep it rolling.'
+    : streak ? 'Your streak is alive. Log today’s lift to keep it going.' : 'Complete a workout to start your streak. One check-in per day.';
+  const dots = document.querySelector('#streak-dots');
+  dots.replaceChildren();
+  for (let offset = 6; offset >= 0; offset -= 1) {
+    const day = new Date();
+    day.setDate(day.getDate() - offset);
+    const key = localDateKey(day);
+    const dot = document.createElement('span');
+    dot.className = `streak-dot${dates.includes(key) ? ' is-active' : ''}${key === today ? ' is-today' : ''}`;
+    dot.setAttribute('aria-label', `${key}${dates.includes(key) ? ', workout logged' : ', no workout logged'}`);
+    dots.append(dot);
+  }
+
+  const friends = Array.isArray(savedProfile?.friends) ? savedProfile.friends : [];
+  const friendList = document.querySelector('#friend-list');
+  friendList.replaceChildren();
+  friends.forEach((friend, index) => {
+    const item = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = friend;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'friend-remove';
+    remove.textContent = 'Remove';
+    remove.setAttribute('aria-label', `Remove ${friend} from your training circle`);
+    remove.addEventListener('click', () => {
+      savedProfile.friends = savedProfile.friends.filter((_, friendIndex) => friendIndex !== index);
+      localStorage.setItem(profileStorageKey, JSON.stringify(savedProfile));
+      renderCommunity();
+    });
+    item.append(name, remove);
+    friendList.append(item);
+  });
+  if (!friends.length) {
+    const empty = document.createElement('li');
+    empty.className = 'friend-empty';
+    empty.textContent = 'Your circle is ready when you are.';
+    friendList.append(empty);
+  }
+  const friendInput = document.querySelector('#friend-name');
+  const friendButton = document.querySelector('#friend-add-button');
+  const friendNote = document.querySelector('#friend-note');
+  friendInput.disabled = !savedProfile;
+  friendButton.disabled = !savedProfile;
+  friendNote.textContent = savedProfile
+    ? 'Friend names are saved on this device. They won’t receive an invite.'
+    : 'Create your profile to start a training circle. Names stay on this device; no invites are sent.';
+}
+
+function markWorkoutComplete() {
+  const dates = readWorkoutDates();
+  const today = localDateKey();
+  const feedback = document.querySelector('#result-feedback');
+  const button = document.querySelector('#complete-workout');
+  if (dates.includes(today)) {
+    feedback.textContent = 'You have already logged today. Your streak is safe.';
+    button.disabled = true;
+    return;
+  }
+  try {
+    dates.push(today);
+    localStorage.setItem(workoutLogKey, JSON.stringify(dates));
+    renderCommunity();
+    const streak = getCurrentStreak(dates);
+    feedback.textContent = `Workout logged. Your lifting streak is now ${streak} ${streak === 1 ? 'day' : 'days'}.`;
+    button.disabled = true;
+    button.textContent = '✓ Logged today';
+  } catch {
+    feedback.textContent = 'This browser could not save your check-in.';
+  }
+}
+
+friendForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!savedProfile) {
+    showToast('Create a profile before adding training friends.');
+    return;
+  }
+  const input = document.querySelector('#friend-name');
+  const name = input.value.trim();
+  if (!name) return;
+  const friends = Array.isArray(savedProfile.friends) ? savedProfile.friends : [];
+  if (friends.some(friend => friend.toLowerCase() === name.toLowerCase())) {
+    showToast(`${name} is already in your training circle.`);
+    return;
+  }
+  try {
+    savedProfile.friends = [...friends, name];
+    localStorage.setItem(profileStorageKey, JSON.stringify(savedProfile));
+    input.value = '';
+    renderCommunity();
+  } catch {
+    showToast('This browser could not save your friend list.');
+  }
+});
+
+renderCommunity();
 
 document.querySelectorAll('[data-target]').forEach(card => {
   card.addEventListener('click', () => {
