@@ -50,15 +50,18 @@ function applyProfileToBuilder() {
 
 function showPage() {
   const onBuilder = location.hash === '#builder';
+  const onCampusGym = location.hash === '#gym';
   if (onBuilder) applyProfileToBuilder();
   dashboard.hidden = onBuilder;
   builder.hidden = !onBuilder;
-  breadcrumbPage.textContent = onBuilder ? 'BUILD WORKOUT' : 'OVERVIEW';
-  document.title = onBuilder ? 'Build your workout — BomberFit | Ithaca Bombers' : 'BomberFit — Ithaca Bombers workout builder';
+  breadcrumbPage.textContent = onBuilder ? 'BUILD WORKOUT' : onCampusGym ? 'CAMPUS GYM' : 'OVERVIEW';
+  document.title = onBuilder ? 'Build your workout — BomberFit | Ithaca Bombers' : onCampusGym ? 'Campus gym — BomberFit | Ithaca Bombers' : 'BomberFit — Ithaca Bombers workout builder';
   document.querySelectorAll('.nav-item').forEach(link => {
-    link.classList.toggle('active', link.getAttribute('href') === (onBuilder ? '#builder' : '#home'));
+    const activeHash = onBuilder ? '#builder' : onCampusGym ? '#gym' : '#home';
+    link.classList.toggle('active', link.getAttribute('href') === activeHash);
   });
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (onCampusGym) document.querySelector('#gym').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  else window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 window.addEventListener('hashchange', showPage);

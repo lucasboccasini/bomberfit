@@ -559,8 +559,9 @@ footer { padding-top: 28px; font-size: 11px; }
 .quick-guide-step > span { display: grid; flex: 0 0 28px; width: 28px; height: 28px; place-items: center; border-radius: 9px; background: #eef4fa; color: var(--ic-blue); font-size: 11px; font-weight: 700; }
 .dashboard-view > .section-heading { order: 2; margin-top: 32px; }
 .dashboard-view > .goal-preview { order: 3; }
-.dashboard-view > .community-grid { order: 4; }
-.dashboard-view > footer { order: 5; }
+.dashboard-view > .campus-info { order: 4; }
+.dashboard-view > .community-grid { order: 5; }
+.dashboard-view > footer { order: 6; }
 .community-grid { margin-top: 24px; }
 .community-card { padding: 20px 22px; }
 .streak-count-line { margin-top: 13px; }
@@ -637,4 +638,40 @@ footer { padding-top: 28px; font-size: 11px; }
   .hero-floating-card i { width: 25px; height: 25px; margin-top: 8px; }
   .builder-form .goal-choices { grid-template-columns: 1fr; }
   .builder-form .goal-choice:first-child { grid-column: auto; }
+}
+.campus-info { margin-top: 34px; scroll-margin-top: 24px; }
+.campus-info-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
+.campus-info-heading h2 { margin: 6px 0 4px; color: var(--ic-blue-deep); font: 700 27px 'Space Grotesk',sans-serif; letter-spacing: -.9px; }
+.campus-info-heading p { margin: 0; color: #75849a; font-size: 14px; }
+.campus-info-heading > a { flex: 0 0 auto; padding-bottom: 3px; }
+.campus-info-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.campus-info-card { min-width: 0; padding: 20px 22px; border: 1px solid #e1e9f1; border-radius: 17px; background: #fff; box-shadow: 0 10px 26px rgba(17,45,74,.035); }
+.campus-info-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.campus-info-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 11px; background: #eaf2f9; color: var(--ic-blue); font-size: 17px; }
+.campus-info-label { color: #8292a4; font-size: 9px; font-weight: 700; letter-spacing: 1.05px; }
+.campus-info-card h3 { margin: 14px 0 7px; color: #17334f; font: 700 17px 'Space Grotesk',sans-serif; letter-spacing: -.3px; }
+.campus-info-card p { margin: 0; color: #74869a; font-size: 13px; line-height: 1.6; }
+.campus-info-card a { display: inline-block; margin-top: 13px; color: var(--ic-blue); font-size: 12px; font-weight: 700; text-decoration: none; }
+.campus-info-card a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.facility-address { margin-top: 12px; padding-left: 11px; border-left: 2px solid var(--ic-gold); color: #64798e; font-size: 12px; line-height: 1.5; }
+.hours-list { display: grid; gap: 4px; margin: 10px 0 0; }
+.hours-list > div { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid #eef2f6; font-size: 12px; }
+.hours-list dt { color: #6c8094; }
+.hours-list dd { margin: 0; color: #193650; font-weight: 700; white-space: nowrap; }
+.campus-info-card .hours-caveat { margin-top: 9px; color: #856a2f; font-size: 11px; }
+.crowd-scale { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; margin: 14px 0 12px; }
+.crowd-scale span { display: grid; min-height: 35px; place-items: center; border-radius: 9px; font-size: 11px; font-weight: 700; }
+.crowd-low { background: #e6f4ef; color: #24795f; }
+.crowd-medium { background: #fff3d4; color: #8a6500; }
+.crowd-high { background: #fdebe8; color: #a14c3d; }
+.demo-badge { display: inline-block; margin-top: 12px; padding: 6px 8px; border: 1px solid #f0dfae; border-radius: 99px; background: #fff9e8; color: #80600b; font-size: 9px; font-weight: 700; letter-spacing: .6px; }
+.fitness-info { background: linear-gradient(125deg,#f5f9fd,#fff); }
+.campus-prototype-note { margin: 12px 2px 0; color: #75869a; font-size: 11px; line-height: 1.55; }
+.campus-prototype-note strong { color: #405970; }
+@media (max-width: 760px) {
+  .campus-info { margin-top: 27px; scroll-margin-top: 14px; }
+  .campus-info-heading { align-items: flex-start; flex-direction: column; gap: 9px; }
+  .campus-info-heading h2 { font-size: 23px; }
+  .campus-info-grid { grid-template-columns: 1fr; gap: 10px; }
+  .campus-info-card { padding: 18px; }
 }
