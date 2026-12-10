@@ -186,7 +186,10 @@ function buildExercises(style, level, focus, equipment, duration, sport, target,
     intermediate: { sets: 3, reps: '8–12 reps', rest: '60–90 sec rest', crossfit: 4, effort: 'moderate effort' },
     advanced: { sets: 3, reps: '8–12 reps', rest: '60–120 sec rest', crossfit: 5, effort: 'challenging, controlled effort' }
   }[level];
-  const count = duration === '30' ? 4 : duration === '60' ? 6 : 5;
+  const minutes = Number(duration);
+  const count = minutes <= 30 ? 4 : minutes <= 45 ? 5 : minutes <= 75 ? 6 : 7;
+  const volumeSets = Math.min(levelConfig.sets + (minutes >= 90 ? 1 : 0), 4);
+  const mainLiftSets = Math.min(volumeSets + (minutes >= 120 ? 1 : 0), 5);
   let options = targetExercises[target] || targetExercises.all;
   const sportMoves = (sportAccessories[sport] || sportAccessories.general).map(name => [name, 'Sport support']);
   options = [...options, ...sportMoves];
@@ -204,17 +207,18 @@ function buildExercises(style, level, focus, equipment, duration, sport, target,
   const uniqueOptions = [...new Map(options.map(item => [item[0], item])).values()];
   const chosen = uniqueOptions.slice(0, Math.min(count, uniqueOptions.length));
   const rows = chosen.map(([name, type], index) => {
-    const powerDose = level === 'beginner' ? '2 sets × 5 reps' : level === 'intermediate' ? '3 sets × 4–5 reps' : '3 sets × 3–4 reps';
-    const muscleDose = level === 'beginner' ? '2 sets × 8 reps' : level === 'intermediate' ? '3 sets × 8–10 reps' : '3 sets × 8–10 reps';
+    const powerReps = level === 'beginner' ? '5 reps' : level === 'intermediate' ? '4–5 reps' : '3–4 reps';
+    const muscleReps = level === 'beginner' ? '8 reps' : '8–10 reps';
+    const drillSets = Math.min((level === 'beginner' ? 2 : 3) + (minutes >= 90 ? 1 : 0), 4);
     const detail = name.toLowerCase().includes('jump') || name.toLowerCase().includes('acceleration') || name.toLowerCase().includes('sprint') || name.toLowerCase().includes('shuttle') || type.toLowerCase().includes('power') || type.toLowerCase().includes('drill') || type.toLowerCase().includes('deceleration')
-      ? `${level === 'beginner' ? '2' : '3'} sets × 3–5 quality reps · full recovery`
+      ? `${drillSets} sets × 3–5 quality reps · full recovery`
       : style === 'powerlifting'
-        ? (index === 0 ? powerDose + ' · 2 min rest' : '2 sets × 6–8 reps · controlled')
+        ? (index === 0 ? `${mainLiftSets} sets × ${powerReps} · 2 min rest` : `${volumeSets} sets × 6–8 reps · controlled`)
         : style === 'bodybuilding'
-          ? `${muscleDose} · ${levelConfig.rest}`
+          ? `${volumeSets} sets × ${muscleReps} · ${levelConfig.rest}`
           : style === 'crossfit'
-            ? `${level === 'beginner' ? '2' : '3'} rounds × 6–8 smooth reps`
-            : `${levelConfig.sets} sets × ${index === 0 ? '6–8' : '8–10'} reps · ${levelConfig.rest}`;
+            ? `${Math.min((level === 'beginner' ? 2 : 3) + (minutes >= 90 ? 1 : 0), 4)} rounds × 6–8 smooth reps`
+            : `${volumeSets} sets × ${index === 0 ? '6–8' : '8–10'} reps · ${levelConfig.rest}`;
     return { name, type, detail };
   });
   const placeNote = spot === 'track' || spot === 'field' ? 'Track / field emphasis' : spot === 'mondo' || spot === 'wood' ? 'Open-space movement emphasis' : 'Strength-floor emphasis';
@@ -229,7 +233,9 @@ function makeResult(data) {
   const placeholder = document.querySelector('.result-placeholder');
   placeholder.hidden = true;
   result.hidden = false;
-  const durationLabel = `${duration} min session`;
+  const hours = Math.floor(Number(duration) / 60);
+  const remainder = Number(duration) % 60;
+  const durationLabel = hours ? `${hours} hr${remainder ? ` ${remainder} min` : ''} session` : `${duration} min session`;
   const warmup = `Start with 5–8 minutes of easy movement. Add dynamic hip, ankle, and shoulder prep, then rehearse the first lift with light loads. For ${sportNames[sport]}, include a few gradual build-up movements before the working sets.`;
   const cue = `${targetCoaching[target]} For ${sportNames[sport]}, emphasize ${sportEmphasis[sport]}.`;
 
